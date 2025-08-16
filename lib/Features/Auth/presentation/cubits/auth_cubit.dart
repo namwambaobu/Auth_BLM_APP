@@ -21,7 +21,7 @@ class AuthCubit extends Cubit<AuthState>{
 AppUser? get currentUser => _currentUser;
 
 //cHECK IF USER IS AUTHENTICATED
-void checkAuth()async{
+void checkAuth()async {
   //Loading
   emit(AuthLoading());
 
@@ -29,13 +29,34 @@ void checkAuth()async{
   final AppUser? user = await authRepo.getCurrentUser();
 
   //check if user exists then authenticated, if not user > unauthenticated
-  if (user != null){
+  if (user != null) {
     _currentUser = user;
     emit(Authenticated(user));
-  }else{
+  } else {
     emit(Unauthenticated());
   }
-  //login with email + pw
-
 }
+  //login with email + pw
+  Future<void> login(String email, String pw) async {
+    try {
+      emit(AuthLoading());
+      final user = await authRepo.loginWithEmailPassword(email, pw);
+
+      if (user != null) {
+        _currentUser = user;
+        emit(Authenticated(user));
+      } else {
+        emit(Unauthenticated());
+      }
+    }
+    catch (e) {
+      emit(AuthError(e.toString()));
+      emit(Unauthenticated());
+    }
+  }
+
+  //Register
+
+
+
 }
